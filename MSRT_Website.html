@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MSRT SYSTEM</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&display=swap');
+        
+        :root {
+            --bg: #0a0a0a;
+            --card: rgba(20, 20, 20, 0.6);
+            --accent: #ff0000;
+            --accent-glow: rgba(255, 0, 0, 0.4);
+            --text: #fff;
+            --text-muted: #999;
+            --warn: #ffaa00;
+            --danger: #ff3333;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            background: radial-gradient(circle at 20% 50%, #1a0000 0%, #0a0a0a 50%), 
+                        radial-gradient(circle at 80% 20%, #1a0000 0%, #0a0a0a 50%);
+        }
+        
+        .nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(10, 10, 10, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 0, 0, 0.2);
+            z-index: 1000;
+        }
+        
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 70px;
+        }
+        
+        .nav-logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ff0000, #fff, #ff0000);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .nav-tabs {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .nav-btn {
+            padding: 12px 24px;
+            background: transparent;
+            border: 1px solid rgba(255, 0, 0, 0.3);
+            border-radius: 8px;
+            color: var(--text-muted);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-btn.active,
+        .nav-btn:hover {
+            background: rgba(255, 0, 0, 0.1);
+            border-color: var(--accent);
+            color: var(--text);
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.2);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 100px 20px 40px;
+        }
+        
+        .section {
+            display: none;
+        }
+        
+        .section.active {
+            display: block;
+        }
+        
+        .card {
+            background: var(--card);
+            border: 1px solid rgba(255, 0, 0, 0.2);
+            border-radius: 20px;
+            padding: 40px;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+            margin-bottom: 30px;
+        }
+        
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(2.5rem, 5vw, 3.2rem);
+            font-weight: 900;
+            background: linear-gradient(135deg, #ff0000, #fff, #ff0000);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+            filter: drop-shadow(0 0 25px var(--accent-glow));
+            text-align: center;
+        }
+        
+        .subtitle {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-weight: 500;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin: 40px 0;
+        }
+        
+        .stat {
+            background: rgba(20, 20, 20, 0.8);
+            border: 1px solid rgba(255, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 30px 40px;
+            min-width: 200px;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+        }
+        
+        .stat::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #ff0000, transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .stat:hover::before {
+            left: 100%;
+        }
+        
+        .stat:hover {
+            transform: translateY(-5px);
+            border-color: #ff0000;
+            box-shadow: 0 15px 30px rgba(255, 0, 0, 0.3);
+        }
+        
+        .stat h4 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3rem;
+            color: #ff0000;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(255, 0, 0, 0.5);
+        }
+        
+        .stat p {
+            font-size: 1.1rem;
+            color: #ccc;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 500;
+        }
+        
+        .form-grid {
+            display: grid;
+            gap: 22px;
+        }
+        
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+        
+        .input-group label {
+            display: block;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            color: var(--accent);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 700;
+        }
+        
+        .input-group input,
+        .input-group select,
+        .input-group textarea {
+            width: 100%;
+            padding: 16px 18px;
+            background: rgba(5, 5, 5, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            color: var(--text);
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 500;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .input-group input:focus,
+        .input-group select:focus,
+        .input-group textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: rgba(15, 15, 15, 0.9);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+        
+        .input-group textarea {
+            resize: none;
+            min-height: 110px;
+        }
+        
+        .btn {
+            padding: 18px 40px;
+            background: linear-gradient(135deg, #ff0000, #cc0000);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px var(--accent-glow);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        thead th {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--accent);
+            text-align: left;
+            padding: 15px 12px;
+            border-bottom: 1px solid rgba(255, 0, 0, 0.3);
+        }
+        
+        tbody td {
+            padding: 18px 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-weight: 500;
+        }
+        
+        tbody tr:hover {
+            background: rgba(255, 0, 0, 0.05);
+        }
+        
+        .badge {
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        
+        .badge-warn {
+            background: rgba(255, 170, 0, 0.2);
+            color: var(--warn);
+            border: 1px solid rgba(255, 170, 0, 0.4);
+        }
+        
+        .badge-strike {
+            background: rgba(255, 51, 51, 0.2);
+            color: var(--danger);
+            border: 1px solid rgba(255, 51, 51, 0.4);
+        }
+        
+        .badge-ban {
+            background: rgba(255, 0, 0, 0.3);
+            color: #ff0000;
+            border: 1px solid rgba(255, 0, 0, 0.5);
+        }
+        
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--card);
+            border: 1px solid var(--accent);
+            border-radius: 12px;
+            padding: 16px 28px;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            backdrop-filter: blur(20px);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1000;
+        }
+        
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+        
+        @media (max-width: 768px) {
+            .nav-container { flex-direction: column; height: auto; padding: 15px 20px; }
+            .nav-tabs { margin-top: 15px; flex-wrap: wrap; justify-content: center; }
+            .container { padding-top: 140px; }
+            .row { grid-template-columns: 1fr; }
+            .grid { grid-template-columns: 1fr; }
+       
+       }
+       
+       
+.action-group {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+        
+     .action-btn {
+    padding: 8px;
+    background: rgba(255, 0, 0, 0.1);
+    border: 1px solid rgba(255, 0, 0, 0.3);
+    border-radius: 6px;
+    color: var(--accent);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.action-btn:hover {
+    background: rgba(255, 0, 0, 0.2);
+    transform: scale(1.1);
+}
+
+.action-btn svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+}
+
+
+.footer {
+    flex-shrink: 0;
+    margin-top: 60px;
+    padding: 30px 0;
+    border-top: 1px solid rgba(255, 0, 0, 0.2);
+    background: rgba(10, 10, 10, 0.6);
+    backdrop-filter: blur(20px);
+    width: 100%;
+}
+
+.footer-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    text-align: center;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+.footer-content span {
+    background: linear-gradient(135deg, #ff0000, #fff, #ff0000);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 15px var(--accent-glow));
+    display: block;
+    margin-bottom: 20px;
+}
+
+.social-icons {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    align-items: center;
+}
+
+.social-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    background: rgba(255, 0, 0, 0.1);
+    border: 1px solid rgba(255, 0, 0, 0.3);
+    border-radius: 10px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.social-link:hover {
+    background: rgba(255, 0, 0, 0.2);
+    border-color: var(--accent);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px var(--accent-glow);
+}
+
+.social-link svg {
+    width: 20px;
+    height: 20px;
+    fill: var(--text);
+    transition: fill 0.3s ease;
+}
+
+.social-link:hover svg {
+    fill: var(--accent);
+}
+
+#particles {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    overflow: hidden;
+}
+
+.particle {
+    position: absolute;
+    bottom: -20px;
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    animation: rise linear infinite;
+}
+
+@keyframes rise {
+    to {
+        transform: translateY(-110vh);
+        opacity: 0;
+    }
+}
+
+    </style>
+</head>
+<body>
+<div id="particles"></div>
+    <nav class="nav">
+        <div class="nav-container">
+            <div class="nav-logo">MSRT</div>
+            <div class="nav-tabs">
+                <button class="nav-btn active" onclick="showSection('about')">About</button>
+                <button class="nav-btn" onclick="showSection('apply')">Recruitment</button>
+                <button class="nav-btn" onclick="showSection('logs')">Warning Logs</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div id="about" class="section active">
+            <div class="card">
+                <h1 class="logo">MSRT APPLICATION</h1>
+                <p class="subtitle">Driving Empire Community</p>
+                
+                <div class="grid">
+                    <div class="stat">
+                        <h4>50+</h4>
+                        <p>Members</p>
+                    </div>
+                    <div class="stat">
+                        <h4>17</h4>
+                        <p>Active</p>
+                    </div>
+                    <div class="stat">
+                        <h4>Active</h4>
+                        <p>Status</p>
+                    </div>
+                </div>
+                
+                <div class="grid">
+                    <div class="stat">
+                        <h3 style="color: var(--accent); font-family: 'Orbitron', sans-serif; margin-bottom: 20px;">What We Offer</h3>
+                        <p style="text-align: left; line-height: 2;">
+                        🏁 Daily Events & Tournaments<br>
+                        🏁 Weekly Cash Giveaways<br>
+                        🏁 Active Voice Chat<br>
+                        🏁 Trading Help & Price Checks<br>
+                        🏁 Non-Toxic Staff Team<br>
+                        🏁 Private Server Sessions
+                        </p>
+                    </div>
+                    
+                    <div class="stat">
+                        <h3 style="color: var(--accent); font-family: 'Orbitron', sans-serif; margin-bottom: 20px;">Requirements</h3>
+                        <p style="text-align: left; line-height: 2;">
+                        🏁 Must play Driving Empire<br>
+                        🏁 Age 13+ years old<br>
+                        🏁 Be active in community<br>
+                        🏁 Respect all members<br>
+                        🏁 Zero drama policy<br>
+                        🏁 No begging or scamming
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="apply" class="section">
+            <div class="card">
+                <h1 class="logo">MSRT APPLICATION</h1>
+                <p class="subtitle">Recruitment Application</p>
+                
+                <form id="appForm">
+                    <div class="form-grid">
+                        <div class="row">
+                            <div class="input-group">
+                                <label>Your Name</label>
+                                <input type="text" id="name" required>
+                            </div>
+                            <div class="input-group">
+                                <label>Your Age</label>
+                                <input type="number" id="age" required>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="input-group">
+                                <label>Discord Tag</label>
+                                <input type="text" id="discord" placeholder="username#0000" required>
+                            </div>
+                            <div class="input-group">
+                                <label>Roblox Username</label>
+                                <input type="text" id="roblox" required>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="input-group">
+                                <label>Hours Active/Day</label>
+                                <input type="number" id="hours" required>
+                            </div>
+                            <div class="input-group">
+                                <label>Main Car in DE</label>
+                                <input type="text" id="car" required>
+                            </div>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label>Why join MSRT</label>
+                            <textarea id="reason" required></textarea>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label>Referred by</label>
+                            <input type="text" id="ref" placeholder="Optional">
+                        </div>
+                        
+                        <button type="submit" class="btn">Submit</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div id="logs" class="section">
+            <div class="card">
+                <h1 class="logo">MSRT WARNING LOGS</h1>
+                <p class="subtitle">Staff Management System</p>
+                
+                <form id="logForm">
+                    <div class="form-grid">
+                        <div class="row">
+                            <div class="input-group">
+                                <label>Username</label>
+                                <input type="text" id="logUsername" placeholder="Roblox Username" required>
+                            </div>
+                            <div class="input-group">
+                                <label>Action Type</label>
+                                <select id="logType" required>
+                                    <option value="">Select Type</option>
+                                    <option value="Warning">Warning</option>
+                                    <option value="Strike">Strike</option>
+                                    <option value="Temp Ban">Temp Ban</option>
+                                    <option value="Perm Ban">Perm Ban</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <label>Staff Member</label>
+                                <input type="text" id="logStaff" placeholder="Your Username" required>
+                            </div>
+                        </div>
+
+                        <div class="input-group">
+                            <label>Reason</label>
+                            <textarea id="logReason" placeholder="Violation details..." required></textarea>
+                        </div>
+
+                        <button type="submit" class="btn">Submit</button>
+                    </div>
+                </form>
+            </div>
+
+<div class="card">
+  <h2 class="logo" style="font-size: 2rem; margin-bottom: 25px;">Recent Warning</h2>
+    <table id="logsTable">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Username</th>
+                <th>Type</th>
+                <th>Reason</th>
+                <th>Staff</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody id="logsBody">
+        </tbody>
+    </table>
+</div>
+    
+    <div class="toast" id="toast">Copied to clipboard</div>
+    
+<footer class="footer">
+    <div class="footer-content">
+        <span>Sophia Developer</span>
+        <div class="social-icons">
+            <a href="https://facebook.com" target="_blank" class="social-link">
+                <svg viewBox="0 0 24 24">
+                    <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                </svg>
+            </a>
+            <a href="https://t.me" target="_blank" class="social-link">
+                <svg viewBox="0 0 24 24">
+                    <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+                </svg>
+            </a>
+            <a href="https://tiktok.com" target="_blank" class="social-link">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/>
+                </svg>
+            </a>
+        <a href="https://instagram.com" target="_blank" class="social-link">
+    <svg viewBox="0 0 24 24">
+        <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.201-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+    </svg>
+</a>
+        </div>
+    </div>
+</footer>
+
+    
+
+    <script>
+        let logs = JSON.parse(localStorage.getItem('msrtLogs') || '[]');
+
+
+function showSection(sectionId) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(sectionId).classList.add('active');
+    event.target.classList.add('active');
+}
+
+function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+function renderLogs() {
+    const tbody = document.getElementById('logsBody');
+    tbody.innerHTML = '';
+
+    logs.slice().reverse().forEach((log, idx) => {
+        const realIdx = logs.length - 1 - idx;
+        const row = tbody.insertRow();
+        const badgeClass = log.type === 'Warning'? 'badge-warn' :
+                         log.type === 'Strike'? 'badge-strike' : 'badge-ban';
+
+        row.innerHTML = `
+            <td>${log.date}</td>
+            <td>${log.username}</td>
+            <td><span class="badge ${badgeClass}">${log.type}</span></td>
+            <td>${log.reason}</td>
+            <td>${log.staff}</td>
+            <td>
+                <div class="action-group">
+                    <button class="action-btn" onclick="copyLog(${realIdx})" title="Copy">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/>
+                        </svg>
+                    </button>
+                    <button class="action-btn" onclick="deleteLog(${realIdx})" title="Delete">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
+                        </svg>
+                    </button>
+                </div>
+            </td>
+        `;
+    });
+}
+
+function copyLog(idx) {
+    const log = logs[idx];
+    const text = `MSRT WARNING LOG
+━━━━━━━━━━━━━━━━━━━━━━
+Date: ${log.date}
+Username: ${log.username}
+Type: ${log.type}
+Reason: ${log.reason}
+Staff: ${log.staff}
+━━━━━━━━━━━━━━━━━━━━━━`;
+
+    navigator.clipboard.writeText(text).then(() => {
+        showToast('Warning info copied');
+    }).catch(() => {
+        showToast('Copy failed');
+    });
+}
+
+function deleteLog(idx) {
+    if(confirm('Delete this log entry?')) {
+        logs.splice(idx, 1);
+        localStorage.setItem('msrtLogs', JSON.stringify(logs));
+        renderLogs();
+        showToast('Log deleted');
+    }
+}
+
+document.getElementById('appForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    
+    const data = {
+        name: document.getElementById('name').value,
+        age: document.getElementById('age').value,
+        discord: document.getElementById('discord').value,
+        roblox: document.getElementById('roblox').value,
+        hours: document.getElementById('hours').value,
+        car: document.getElementById('car').value,
+        reason: document.getElementById('reason').value,
+        ref: document.getElementById('ref').value || 'None'
+    };
+    
+    const text = `🏁 MSRT APPLICATION 🏁
+━━━━━━━━━━━━━━━━━━━━━━
+Name: ${data.name}
+Age: ${data.age}
+Discord: ${data.discord}
+Roblox: ${data.roblox}
+Hours/Day: ${data.hours}
+Main Car: ${data.car}
+Reason: ${data.reason}
+Referred by: ${data.ref}
+━━━━━━━━━━━━━━━━━━━━━━`;
+    
+    navigator.clipboard.writeText(text).then(() => {
+        showToast('Application copied to clipboard');
+        e.target.reset();
+    });
+});
+
+document.getElementById('logForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    
+    const log = {
+        date: new Date().toLocaleDateString() + ' ' + new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}),
+        username: document.getElementById('logUsername').value,
+        type: document.getElementById('logType').value,
+        reason: document.getElementById('logReason').value,
+        staff: document.getElementById('logStaff').value
+    };
+    
+    logs.push(log);
+    localStorage.setItem('msrtLogs', JSON.stringify(logs));
+    renderLogs();
+    showToast('Added to Recent Warning');
+    e.target.reset();
+});
+
+renderLogs();
+
+(function() {
+    const box = document.getElementById('particles');
+    if (!box) return;
+    
+    for (let i = 0; i < 40; i++) {
+        let p = document.createElement('div');
+        p.className = 'particle';
+        let s = Math.random() * 4 + 2;
+        p.style.width = s + 'px';
+        p.style.height = s + 'px';
+        p.style.left = Math.random() * 100 + '%';
+        p.style.animationDuration = Math.random() * 12 + 8 + 's';
+        p.style.animationDelay = Math.random() * 5 + 's';
+        box.appendChild(p);
+    }
+})();
+
+</script>
+</body>
+</html>
